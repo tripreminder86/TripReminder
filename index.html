@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TripReminder</title>
+<meta name="description" content="Never forget what matters.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TripReminder">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--tx:#111827;--mu:#6b7280;--ln:rgba(60,60,67,.12);--ac:#1f6feb;--ac2:#e8f0fe;--ok:#1f9d55;--rd:#e5484d;--sh:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);--nav:rgba(255,255,255,.78);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0f14;--card:#171b22;--tx:#f3f4f6;--mu:#9ca3af;--ln:rgba(255,255,255,.1);--ac:#4c8dff;--ac2:#1b2a45;--ok:#3ecf7a;--rd:#ff6369;--sh:0 1px 2px rgba(0,0,0,.4);--nav:rgba(23,27,34,.78);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c0f14;--card:#171b22;--tx:#f3f4f6;--mu:#9ca3af;--ln:rgba(255,255,255,.1);--ac:#4c8dff;--ac2:#1b2a45;--ok:#3ecf7a;--rd:#ff6369;--sh:0 1px 2px rgba(0,0,0,.4);--nav:rgba(23,27,34,.78);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{font:16px/1.4 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;color:var(--tx);overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+#view{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 104px);max-width:640px;margin:0 auto}
+h1{font-size:32px;letter-spacing:-.8px;margin:6px 0 2px;line-height:1.1}
+h2{font-size:20px;letter-spacing:-.3px;margin:22px 0 10px}
+h3{margin:0;font-size:17px;letter-spacing:-.2px}
+p{margin:0}.mu{color:var(--mu);font-size:14px}.sm{font-size:13px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px}.sp{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .card{margin:0}
+.big{font-size:30px;font-weight:700;letter-spacing:-1px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.btn{display:block;width:100%;background:var(--ac);color:#fff;font-weight:600;padding:14px;border-radius:16px;margin-top:10px;text-align:center;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn.ghost{background:var(--ac2);color:var(--ac)}.btn.danger{background:var(--rd)}
+.pill{display:inline-flex;align-items:center;background:var(--ac2);color:var(--ac);font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px}
+.bar{height:8px;border-radius:9px;background:var(--ln);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.bar i.full{background:var(--ok)}
+.ico{width:46px;height:46px;border-radius:14px;background:var(--ac2);display:grid;place-items:center;font-size:24px;flex:none}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-size:18px;color:var(--ac);font-weight:600}
+.seg{display:flex;background:var(--ln);border-radius:12px;padding:3px;gap:2px;margin:10px 0}
+.seg button{flex:1;padding:8px 4px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mu)}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500}
+.chip.on{background:var(--ac);color:#fff}
+input,select,textarea{font:inherit;color:var(--tx);width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:4px 0 12px;-webkit-appearance:none;appearance:none}
+textarea{min-height:76px;resize:vertical}label{font-size:13px;font-weight:600;color:var(--mu)}
+.search{margin:0 0 8px;background:var(--card);box-shadow:var(--sh);border:0}
+.cat{font-size:13px;font-weight:700;color:var(--mu);margin:18px 4px 6px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--ln)}.item:last-child{border:0}
+.ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--mu);flex:none;display:grid;place-items:center;color:transparent;font-weight:800;transition:.18s}
+.item.done .ck{background:var(--ok);border-color:var(--ok);color:#fff;transform:scale(1.05)}
+.item.done .nm{text-decoration:line-through;color:var(--mu)}
+.nm{font-weight:500;text-align:left;display:block;width:100%}
+.empty{text-align:center;padding:36px 10px;color:var(--mu)}.empty svg{width:120px;margin-bottom:10px}
+.tog{width:51px;height:31px;border-radius:99px;background:var(--ln);position:relative;transition:.2s;flex:none}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:.2s}
+.tog.on{background:var(--ok)}.tog.on::after{left:22px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 6px);background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:1px solid var(--ln);z-index:5}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mu);padding:4px 0}
+nav button span{font-size:22px;line-height:1.1}nav button.on{color:var(--ac)}
+nav .plus span{background:var(--ac);color:#fff;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:28px;margin-top:-16px;box-shadow:0 6px 16px rgba(31,111,235,.4)}
+#sheet{position:fixed;inset:0;z-index:20;pointer-events:none}
+#sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:.25s}
+#sheet .sh{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 20px);max-height:90%;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#sheet.on{pointer-events:auto}#sheet.on .bd{opacity:1}#sheet.on .sh{transform:none}
+.grab{width:38px;height:5px;border-radius:9px;background:var(--ln);margin:0 auto 6px}
+#sheet h2{margin:8px 0 14px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);transform:translate(-50%,20px);background:#1c1f26;color:#fff;padding:12px 16px;border-radius:16px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;display:flex;gap:14px;max-width:92%;align-items:center}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast b{color:#7db2ff;cursor:pointer}
+.note{background:var(--ac2);border-radius:14px;padding:12px;font-size:13px;color:var(--tx);margin:8px 0}
+.icons{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.icons button{width:44px;height:44px;border-radius:12px;background:var(--bg);font-size:22px}.icons button.on{outline:3px solid var(--ac)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="view" aria-live="polite"></main>
+<nav aria-label="Main">
+<button data-tab="home" data-a="tab"><span>🏠</span>Home</button>
+<button data-tab="trips" data-a="tab"><span>🧳</span>My Trips</button>
+<button class="plus" data-a="quick" aria-label="Quick add item"><span>+</span>Quick Add</button>
+<button data-tab="settings" data-a="tab"><span>⚙️</span>Settings</button>
+</nav>
+<div id="sheet"></div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),KEY='tripreminder.v1';
+const DEF=['Documents','Electronics','Clothes','Toiletries','Accessories','Medicines','Other'];
+const ICONS=['🏖️','🏔️','🌴','🏙️','✈️','🚗','🎒','🏕️','🎓','👨‍👩‍👧'];
+const FREQ={Documents:['Passport','ID card','Tickets','Wallet'],Electronics:['Phone charger','Power bank','Earphones','Laptop'],Clothes:['T-shirts','Underwear','Socks','Jacket'],Toiletries:['Toothbrush','Toothpaste','Deodorant','Shampoo'],Accessories:['Sunglasses','Watch','Umbrella'],Medicines:['Regular medicines','First-aid kit'],Other:['Water bottle','Snacks','Keys']};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.trips))return{cats:[...DEF],fired:{},...d,set:{theme:'auto',remind:false,lead:1,time:'09:00',...d.set}}}catch(e){}return{trips:[],cats:[...DEF],fired:{},set:{theme:'auto',remind:false,lead:1,time:'09:00'}}};
+let S=load(),ui={tab:'home',tripId:null,f:'all',cat:'All',q:''},undo=null,ic=ICONS[0];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save. Storage is full or blocked.')}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hap=()=>navigator.vibrate&&navigator.vibrate(8);
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dts=s=>new Date(s+'T00:00');
+const fmt=s=>s?dts(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const until=t=>Math.round((dts(t.dep)-today())/864e5);
+const prog=t=>{const n=t.items.length,d=t.items.filter(i=>i.done).length;return{n,d,left:n-d,pct:n?Math.round(d/n*100):0}};
+const ended=t=>(t.ret||t.dep)&&dts(t.ret||t.dep)<today();
+const bar=p=>`<div class="bar" role="progressbar" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i class="${p.pct==100&&p.n?'full':''}" style="width:${p.pct}%"></i></div>`;
+const when=t=>{const d=until(t);return d>1?`In ${d} days`:d==1?'Tomorrow':d==0?'Today':d>-1000&&ended(t)?'Completed':'Underway'};
+const svg=`<svg viewBox="0 0 120 100" fill="none"><rect x="22" y="34" width="76" height="52" rx="12" fill="var(--ac2)" stroke="var(--ac)" stroke-width="3"/><path d="M45 34v-8a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v8" stroke="var(--ac)" stroke-width="3"/><path d="M22 58h76" stroke="var(--ac)" stroke-width="3"/><rect x="54" y="53" width="12" height="11" rx="3" fill="var(--ac)"/></svg>`;
+const empty=(h,m)=>`<div class="empty">${svg}<h3 style="color:var(--tx)">${h}</h3><p class="mu">${m}</p></div>`;
+function toast(m,undoFn){const t=$('#toast');t.innerHTML=esc(m)+(undoFn?'<b data-a="undo">Undo</b>':'');t.classList.add('on');undo=undoFn||null;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.classList.remove('on');undo=null},undoFn?6000:3000)}
+function sheet(title,body){$('#sheet').innerHTML=`<div class="bd" data-a="close"></div><div class="sh" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><h2>${esc(title)}</h2>${body}</div>`;requestAnimationFrame(()=>$('#sheet').classList.add('on'))}
+const closeSheet=()=>{$('#sheet').classList.remove('on')};
+const catOpts=(sel)=>S.cats.map(c=>`<option ${c==sel?'selected':''}>${esc(c)}</option>`).join('');
+const tripOpts=sel=>S.trips.map(t=>`<option value="${t.id}" ${t.id==sel?'selected':''}>${esc(t.name)}</option>`).join('');
+const cur=()=>S.trips.find(t=>t.id===ui.tripId);
+
+/* ---------- Views ---------- */
+function homeView(){
+ const all=S.trips.flatMap(t=>t.items),d=all.filter(i=>i.done).length,pct=all.length?Math.round(d/all.length*100):0;
+ const up=S.trips.filter(t=>t.dep&&until(t)>=0).sort((a,b)=>a.dep.localeCompare(b.dep))[0];
+ const recent=[...S.trips].filter(t=>t.opened).sort((a,b)=>b.opened-a.opened).slice(0,3);
+ const R=34,C=2*Math.PI*R;
+ let h=`<p class="mu">Never forget what matters.</p><h1>Ready for your next adventure?</h1>`;
+ if(!S.trips.length)return h+`<div class="card" style="margin-top:18px">${empty('No trips yet','Create your first trip and start a packing list.')}<button class="btn" data-a="newTrip">Create a trip</button></div>`;
+ h+=up?`<div class="card" style="margin-top:16px" data-a="openTrip" data-id="${up.id}"><div class="row"><div class="ico">${up.icon}</div><div class="sp"><p class="mu sm">Upcoming trip</p><h3>${esc(up.name)}</h3><p class="mu sm">${esc(up.dest)} · ${fmt(up.dep)}</p></div><span class="pill">${when(up)}</span></div>${bar(prog(up))}<p class="mu sm" style="margin-top:8px">${prog(up).left?`${prog(up).left} item${prog(up).left>1?'s':''} still to pack`:prog(up).n?'Everything is packed':'Add your first belongings'}</p></div>`:`<div class="card" style="margin-top:16px"><p class="mu">No upcoming departures. Set a departure date on a trip to see it here.</p></div>`;
+ h+=`<div class="card row"><svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="${pct}% packed"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--ln)" stroke-width="9"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--ac)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="17" font-weight="700" fill="var(--tx)">${pct}%</text></svg><div><h3>Overall packing</h3><p class="mu">${d} of ${all.length} items packed</p></div></div>`;
+ h+=`<div class="grid"><div class="card"><div class="big">${S.trips.filter(t=>!ended(t)).length}</div><p class="mu sm">Active trips</p></div><div class="card"><div class="big">${all.length}</div><p class="mu sm">Total belongings</p></div><div class="card"><div class="big" style="color:var(--ok)">${d}</div><p class="mu sm">Packed</p></div><div class="card"><div class="big">${all.length-d}</div><p class="mu sm">Remaining</p></div></div>`;
+ h+=`<button class="btn" data-a="quick">Quick add item</button>`;
+ if(recent.length)h+=`<h2>Recently opened</h2>`+recent.map(tripCard).join('');
+ return h}
+function tripCard(t){const p=prog(t);return`<div class="card" role="button" tabindex="0" data-a="openTrip" data-id="${t.id}"><div class="row"><div class="ico">${t.icon}</div><div class="sp"><h3>${esc(t.name)}</h3><p class="mu sm">${esc(t.dest)}${t.dest&&t.dep?' · ':''}${fmt(t.dep)}${t.ret?' – '+fmt(t.ret):''}</p></div><span class="mu sm">${p.d}/${p.n}</span></div>${bar(p)}</div>`}
+function tripsView(){return`<div class="hdr"><h1>My Trips</h1><button class="ib" data-a="newTrip" aria-label="New trip">+</button></div>`+(S.trips.length?[...S.trips].sort((a,b)=>(a.dep||'9').localeCompare(b.dep||'9')).map(tripCard).join(''):empty('No trips yet','Tap + to plan a trip. Each trip gets its own packing list.'))}
+function listHTML(t){
+ const q=ui.q.trim().toLowerCase();
+ let it=t.items.filter(i=>(ui.f=='all'||(ui.f=='packed')==i.done)&&(ui.cat=='All'||i.cat==ui.cat)&&(!q||(i.name+' '+i.note).toLowerCase().includes(q)));
+ if(!t.items.length)return empty('Nothing to pack yet','Add belongings one by one, or use Quick Add for common items.');
+ if(!it.length)return empty('No matching items','Try a different filter or search.');
+ const cats=[...new Set([...S.cats,...it.map(i=>i.cat)])].filter(c=>it.some(i=>i.cat==c));
+ return cats.map(c=>`<p class="cat">${esc(c)}</p><div class="card" style="padding:4px 14px">${it.filter(i=>i.cat==c).map(i=>`<div class="item ${i.done?'done':''}"><button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="Packed: ${esc(i.name)}" data-a="toggle" data-id="${i.id}">✓</button><button class="sp nm-wrap" style="text-align:left" data-a="editItem" data-id="${i.id}"><span class="nm">${esc(i.name)}</span>${i.note?`<span class="mu sm">${esc(i.note)}</span>`:''}</button></div>`).join('')}</div>`).join('')}
+function tripView(t){
+ const p=prog(t);
+ return`<div class="hdr"><button class="ib" data-a="back" aria-label="Back">‹</button><div><button class="ib" data-a="tripMenu" aria-label="Trip options">⋯</button> <button class="ib" data-a="addItem" aria-label="Add item">+</button></div></div>
+ <div class="row" style="margin-top:14px"><div class="ico">${t.icon}</div><div class="sp"><h1 style="font-size:26px;margin:0">${esc(t.name)}</h1><p class="mu sm">${esc(t.dest)}${t.dest&&t.dep?' · ':''}${fmt(t.dep)}${t.ret?' – '+fmt(t.ret):''}</p></div></div>
+ <div class="card" style="margin-top:14px"><div class="row"><h3 class="sp">${p.pct}% packed</h3><span class="mu sm">${p.d} packed · ${p.left} remaining</span></div>${bar(p)}${t.notes?`<p class="mu sm" style="margin-top:10px;white-space:pre-wrap">${esc(t.notes)}</p>`:''}</div>
+ <input class="search" id="q" type="search" placeholder="Search belongings" value="${esc(ui.q)}" aria-label="Search belongings">
+ <div class="seg">${[['all','All'],['packed','Packed'],['todo','Not packed']].map(([k,l])=>`<button class="${ui.f==k?'on':''}" data-a="filter" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="chips">${['All',...S.cats].map(c=>`<button class="chip ${ui.cat==c?'on':''}" data-a="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+ <div id="list">${listHTML(t)}</div>`}
+function settingsView(){
+ const st=S.set,perm='Notification' in window?Notification.permission:'unsupported',sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ const pt={granted:'Allowed',denied:'Blocked in system settings',default:'Not requested yet',unsupported:'Not available in this browser'}[perm];
+ return`<h1>Settings</h1><h2>Appearance</h2><div class="seg">${['auto','light','dark'].map(m=>`<button class="${st.theme==m?'on':''}" data-a="theme" data-v="${m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
+ <h2>Reminders</h2><div class="card"><div class="row"><div class="sp"><h3>Enable reminders</h3><p class="mu sm">Permission status: ${pt}</p></div><button class="tog ${st.remind?'on':''}" role="switch" aria-checked="${st.remind}" aria-label="Enable reminders" data-a="remindToggle"></button></div>
+ <label for="lead">Departure reminder</label><select id="lead" data-set="lead">${[[0,'On the day'],[1,'1 day before'],[3,'3 days before'],[7,'1 week before']].map(([v,l])=>`<option value="${v}" ${st.lead==v?'selected':''}>${l}</option>`).join('')}</select>
+ <label for="time">Reminder time</label><input id="time" type="time" value="${st.time}" data-set="time">
+ ${perm=='granted'?'<button class="btn ghost" data-a="testNote">Send a test notification</button>':''}
+ <div class="note"><b>How reminders work.</b> Reminders fire only while TripReminder is open or was recently opened, because a web page cannot run timers in the background. Reliable notifications when the app is fully closed need a backend push service (Web Push), which this version does not include. On iPhone, notifications work only after you add the app to your Home Screen (iOS 16.4+) and allow permission${sa?'':'. You are not in Home Screen mode right now'}.</div>
+ <p class="mu sm">Set a custom reminder date and time on any trip via Edit trip. Reminders also mention items still unpacked.</p></div>
+ <h2>Categories</h2><div class="card"><div class="chips" style="flex-wrap:wrap">${S.cats.map(c=>`<span class="chip">${esc(c)}${DEF.includes(c)?'':` <button data-a="delCat" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button>`}</span>`).join('')}</div><button class="btn ghost" data-a="addCat">Add category</button></div>
+ <h2>Your data</h2><div class="card"><p class="mu sm">Everything is saved on this device automatically.</p><button class="btn ghost" data-a="export">Export backup</button><button class="btn ghost" data-a="import">Import backup</button><button class="btn danger" data-a="clearAsk">Clear all data</button><input type="file" id="file" accept="application/json,.json" hidden></div>
+ <h2>Add to Home Screen</h2><div class="card"><p class="mu">1. Open this page in Safari.<br>2. Tap the Share button.<br>3. Choose Add to Home Screen, then Add.<br>4. Open TripReminder from your Home Screen.</p></div>
+ <h2>About</h2><div class="card"><h3>TripReminder</h3><p class="mu">Never forget what matters. Version 1.0. Your trips never leave your device.</p></div>`}
+function render(){
+ const v=$('#view'),y=v.scrollTop,t=ui.tripId&&cur();
+ if(ui.tripId&&!t)ui.tripId=null;
+ v.innerHTML=t?tripView(t):{home:homeView,trips:tripsView,settings:settingsView}[ui.tab]();
+ v.scrollTop=y;
+ document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
+ const th=S.set.theme;th=='auto'?document.documentElement.removeAttribute('data-theme'):document.documentElement.dataset.theme=th}
+
+/* ---------- Forms ---------- */
+function tripForm(t){
+ ic=t?t.icon:ICONS[0];
+ sheet(t?'Edit trip':'New trip',`<label for="f-n">Trip name</label><input id="f-n" value="${esc(t?.name)}" placeholder="Kerala Trip" maxlength="60">
+ <label for="f-d">Destination</label><input id="f-d" value="${esc(t?.dest)}" placeholder="Munnar">
+ <div class="grid" style="gap:10px"><div><label for="f-dep">Departure</label><input id="f-dep" type="date" value="${t?.dep||''}"></div><div><label for="f-ret">Return (optional)</label><input id="f-ret" type="date" value="${t?.ret||''}"></div></div>
+ <label>Icon</label><div class="icons">${ICONS.map(i=>`<button type="button" class="${i==ic?'on':''}" data-a="pickIcon" data-v="${i}">${i}</button>`).join('')}</div>
+ <label for="f-nt">Notes</label><textarea id="f-nt">${esc(t?.notes)}</textarea>
+ <label for="f-r">Custom reminder (optional)</label><input id="f-r" type="datetime-local" value="${t?.remindAt||''}">
+ ${t?'':`<label for="f-c">Copy packing list from</label><select id="f-c"><option value="">Start empty</option>${tripOpts()}</select>`}
+ <p id="err" class="mu sm" style="color:var(--rd)" role="alert"></p><button class="btn" data-a="saveTrip" data-id="${t?.id||''}">${t?'Save changes':'Create trip'}</button>`)}
+function itemForm(i){
+ sheet(i?'Edit item':'Add item',`<label for="i-n">Name</label><input id="i-n" value="${esc(i?.name)}" maxlength="80" placeholder="Passport"><label for="i-c">Category</label><select id="i-c">${catOpts(i?.cat||(ui.cat!='All'?ui.cat:'Other'))}</select><label for="i-t">Note (optional)</label><input id="i-t" value="${esc(i?.note)}"><p id="err" class="mu sm" style="color:var(--rd)" role="alert"></p><button class="btn" data-a="saveItem" data-id="${i?.id||''}">${i?'Save changes':'Add item'}</button>${i?`<button class="btn ghost" style="color:var(--rd)" data-a="delItem" data-id="${i.id}">Delete item</button>`:''}`)}
+function quickForm(tid,cat){
+ if(!S.trips.length){sheet('Quick add',empty('Create a trip first','Items live inside trips.')+'<button class="btn" data-a="newTrip">Create a trip</button>');return}
+ tid=tid||ui.tripId||S.trips[0].id;cat=cat||'Documents';
+ sheet('Quick add',`<label for="q-t">Trip</label><select id="q-t">${tripOpts(tid)}</select><label for="q-c">Category</label><select id="q-c" data-q="1">${catOpts(cat)}</select><label>Frequently used (tap to add)</label><div class="chips" style="flex-wrap:wrap">${(FREQ[cat]||FREQ.Other).map(n=>`<button class="chip" data-a="qfreq" data-v="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div><label for="q-n">Or type an item</label><input id="q-n" placeholder="Item name"><button class="btn" data-a="qadd">Add item</button>`)}
+function addTo(tid,name,cat){const t=S.trips.find(x=>x.id==tid);name=name.trim();if(!t||!name)return false;
+ if(t.items.some(i=>i.name.toLowerCase()==name.toLowerCase()&&i.cat==cat)){toast(`${name} is already on the list`);return false}
+ t.items.push({id:uid(),name,cat,note:'',done:false});save();return true}
+
+/* ---------- Actions ---------- */
+const A={
+ tab(d,el){ui.tab=el.dataset.tab;ui.tripId=null;render();$('#view').scrollTop=0},
+ close:closeSheet,
+ undo(){if(undo){undo();undo=null;$('#toast').classList.remove('on')}},
+ openTrip(d){ui.tripId=d.id;ui.f='all';ui.cat='All';ui.q='';const t=cur();t.opened=Date.now();save();render();$('#view').scrollTop=0},
+ back(){ui.tripId=null;render()},
+ newTrip(){tripForm()},
+ pickIcon(d,el){ic=d.v;document.querySelectorAll('.icons button').forEach(b=>b.classList.toggle('on',b===el))},
+ saveTrip(d){
+  const name=$('#f-n').value.trim(),dep=$('#f-dep').value,ret=$('#f-ret').value,e=$('#err');
+  if(!name){e.textContent='Give your trip a name.';return}
+  if(dep&&ret&&ret<dep){e.textContent='Return date must be after departure.';return}
+  const f={name,dest:$('#f-d').value.trim(),dep,ret,icon:ic,notes:$('#f-nt').value.trim(),remindAt:$('#f-r').value};
+  if(d.id){Object.assign(S.trips.find(t=>t.id==d.id),f);S.fired={}}
+  else{const src=S.trips.find(t=>t.id==$('#f-c').value);const t={id:uid(),...f,items:src?src.items.map(i=>({...i,id:uid(),done:false})):[],opened:Date.now()};S.trips.push(t);ui.tripId=t.id;ui.f='all';ui.cat='All';ui.q=''}
+  save();closeSheet();render();hap();toast(d.id?'Trip updated':'Trip created')},
+ tripMenu(){const t=cur();sheet(t.name,`<button class="btn ghost" data-a="editTrip">Edit trip</button><button class="btn ghost" data-a="dupTrip">Duplicate trip</button><button class="btn ghost" data-a="uncheck">Uncheck all items</button><button class="btn danger" data-a="delTripAsk">Delete trip</button>`)},
+ editTrip(){tripForm(cur())},
+ dupTrip(){const t=cur(),n={...t,id:uid(),name:t.name+' copy',opened:Date.now(),items:t.items.map(i=>({...i,id:uid(),done:false}))};S.trips.push(n);ui.tripId=n.id;save();closeSheet();render();toast('Trip duplicated')},
+ uncheck(){cur().items.forEach(i=>i.done=false);save();closeSheet();render()},
+ delTripAsk(){const t=cur();sheet('Delete this trip?',`<p class="mu">“${esc(t.name)}” and its ${t.items.length} item${t.items.length==1?'':'s'} will be removed. Other trips are not affected.</p><button class="btn danger" data-a="delTrip">Delete trip</button><button class="btn ghost" data-a="close">Cancel</button>`)},
+ delTrip(){const t=cur(),idx=S.trips.indexOf(t);S.trips.splice(idx,1);ui.tripId=null;save();closeSheet();render();toast('Trip deleted',()=>{S.trips.splice(idx,0,t);save();render()})},
+ toggle(d){const i=cur().items.find(x=>x.id==d.id);i.done=!i.done;save();hap();render()},
+ addItem(){itemForm()},editItem(d){itemForm(cur().items.find(i=>i.id==d.id))},
+ saveItem(d){const t=cur(),n=$('#i-n').value.trim();if(!n){$('#err').textContent='Enter an item name.';return}
+  if(d.id){Object.assign(t.items.find(i=>i.id==d.id),{name:n,cat:$('#i-c').value,note:$('#i-t').value.trim()});save()}
+  else if(!addTo(t.id,n,$('#i-c').value))return;else t.items.at(-1).note=$('#i-t').value.trim();
+  save();closeSheet();render();hap()},
+ delItem(d){const t=cur(),idx=t.items.findIndex(i=>i.id==d.id),it=t.items[idx];t.items.splice(idx,1);save();closeSheet();render();toast(`Deleted ${it.name}`,()=>{t.items.splice(idx,0,it);save();render()})},
+ filter(d){ui.f=d.v;render()},cat(d){ui.cat=d.v;render()},
+ quick(){quickForm()},
+ qfreq(d){if(addTo($('#q-t').value,d.v,$('#q-c').value)){hap();toast(`Added ${d.v}`);render()}},
+ qadd(){const n=$('#q-n').value;if(addTo($('#q-t').value,n,$('#q-c').value)){$('#q-n').value='';hap();toast(`Added ${n.trim()}`);render()}},
+ theme(d){S.set.theme=d.v;save();render()},
+ async remindToggle(){
+  if(S.set.remind){S.set.remind=false;save();render();return}
+  if(!('Notification' in window)){toast('Notifications need Safari’s Home Screen mode. See the note below.');return}
+  const p=await Notification.requestPermission();
+  if(p=='granted'){S.set.remind=true;checkReminders()}else toast('Permission not granted. Enable it in system settings.');
+  save();render()},
+ testNote(){notify('TripReminder','Notifications are working.','test')},
+ addCat(){sheet('New category',`<label for="c-n">Name</label><input id="c-n" maxlength="30"><button class="btn" data-a="saveCat">Add category</button>`)},
+ saveCat(){const n=$('#c-n').value.trim();if(!n)return;if(S.cats.some(c=>c.toLowerCase()==n.toLowerCase())){toast('That category exists');return}S.cats.push(n);save();closeSheet();render()},
+ delCat(d){S.cats=S.cats.filter(c=>c!=d.v);S.trips.forEach(t=>t.items.forEach(i=>{if(i.cat==d.v)i.cat='Other'}));save();render();toast('Category removed. Its items moved to Other.')},
+ async export(){const j=JSON.stringify(S,null,1),f=new File([j],`tripreminder-backup-${new Date().toISOString().slice(0,10)}.json`,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name=='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)},
+ import(){$('#file').click()},
+ clearAsk(){sheet('Clear all data?',`<p class="mu">All trips, belongings and settings will be permanently removed from this device. Export a backup first if you might need them.</p><button class="btn danger" data-a="clear">Delete everything</button><button class="btn ghost" data-a="close">Cancel</button>`)},
+ clear(){S={trips:[],cats:[...DEF],fired:{},set:{theme:'auto',remind:false,lead:1,time:'09:00'}};ui.tripId=null;save();closeSheet();render();toast('All data cleared')}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a])A[el.dataset.a](el.dataset,el)});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.card[role=button]'))e.target.click();if(e.key=='Escape')closeSheet()});
+document.addEventListener('input',e=>{if(e.target.id=='q'){ui.q=e.target.value;$('#list').innerHTML=listHTML(cur())}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.set){S.set[t.dataset.set]=t.dataset.set=='lead'?+t.value:t.value;S.fired={};save()}
+ if(t.dataset.q)quickForm($('#q-t').value,t.value);
+ if(t.id=='file'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.trips))throw 0;S={cats:[...DEF],fired:{},...d,set:{theme:'auto',remind:false,lead:1,time:'09:00',...d.set}};ui.tripId=null;save();render();toast('Backup restored')}catch(x){toast('That file is not a valid TripReminder backup.')}};r.readAsText(t.files[0]);t.value=''}});
+
+/* ---------- Reminders ---------- */
+async function notify(title,body,tag){try{const r=await navigator.serviceWorker?.getRegistration();if(r)return r.showNotification(title,{body,tag,icon:'icon-192.png',badge:'icon-192.png'});new Notification(title,{body,tag,icon:'icon-192.png'})}catch(e){toast('Could not show a notification on this device.')}}
+function checkReminders(){
+ if(!S.set.remind||!('Notification' in window)||Notification.permission!='granted')return;
+ const now=Date.now();let ch=false;
+ S.trips.forEach(t=>{const left=prog(t).left,msg=left?`${left} item${left>1?'s':''} still unpacked for ${t.name}.`:`${t.name}: everything is packed.`;
+  const due=[];
+  if(t.remindAt)due.push(['c'+t.remindAt,new Date(t.remindAt).getTime(),'Trip reminder']);
+  if(t.dep){const [h,m]=S.set.time.split(':'),d=dts(t.dep);d.setDate(d.getDate()-S.set.lead);d.setHours(+h,+m);due.push([`d${S.set.lead}${S.set.time}${t.dep}`,d.getTime(),until(t)<=0?'Departing today':`Departing ${when(t).toLowerCase()}`])}
+  due.forEach(([k,at,title])=>{const key=t.id+k;if(at<=now&&now-at<864e5&&!S.fired[key]){S.fired[key]=1;ch=true;notify(`${title}: ${t.name}`,msg,key)}})});
+ if(ch)save()}
+setInterval(checkReminders,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders()});
+
+/* ---------- Boot ---------- */
+render();checkReminders();
+navigator.storage?.persist?.();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+</script>
+</body>
+</html>
